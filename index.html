@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>📖 Al-Quran Pro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+
+    
+        <link rel="stylesheet" href="style.css" />
+
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+
+    <aside class="sidebar" id="sidebar">
+        <h2>📖 <span>Quran</span></h2>
+        <div id="surahList"></div>
+    </aside>
+
+    <main class="main" id="main">
+        <div class="reading-progress" id="readingProgress"><div class="reading-progress-bar" id="readingProgressBar"></div></div>
+        <div class="main-header">
+            <div class="header-left">
+                <h1 id="surahTitle">👈 Choisis une sourate</h1>
+                <div class="bismillah" id="bismillah">﷽</div>
+            </div>
+            <div class="header-right">
+                <div class="header-search" id="headerSearchWrap">
+                    <input type="text" id="verseSearchInput" placeholder="🔍 Rechercher un verset..." />
+                    <button id="clearSearchBtn" class="clear-search-btn">✕</button>
+                </div>
+                <button id="autoPlayBtn" class="auto-play-btn">
+                    🟢 Start the automatic reading 🟢
+                </button>
+                <button id="notesToggle" class="notes-btn" aria-label="Open notes">📝</button>
+                <button id="bookmarksToggle" class="bookmarks-btn" aria-label="Open bookmarks">🔖</button>
+                <button id="settingsToggle" class="settings-btn" aria-label="Open settings">⚙️</button>
+            </div>
+        </div>
+        <div class="resume-banner hidden" id="resumeBanner">
+            <span id="resumeText"></span>
+            <button id="resumeBtn">Reprendre</button>
+            <button id="dismissResumeBtn">✕</button>
+        </div>
+        <div id="versesContainer">
+            <div class="empty">🌟 Clique sur une sourate à gauche pour commencer ta lecture.</div>
+        </div>
+    </main>
+
+    <!-- Floating buttons container -->
+    <div class="floating-buttons" id="floatingButtons"></div>
+
+    <!-- Toast notifications -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- NOTES PANEL -->
+    <div id="notesPanel" class="notes-panel">
+        <div class="notes-header" id="notesDragHandle">
+            <h3>📝 Notes</h3>
+            <div class="notes-header-actions">
+                <button id="newNoteBtn" class="new-note-btn">+ New note</button>
+                <button id="closeNotesPanel" class="notes-close-btn" aria-label="Close notes">✕</button>
+            </div>
+        </div>
+        <div class="notes-body">
+            <div id="notesComposer" class="notes-form hidden">
+                <label for="noteSurahSelect">Surah</label>
+                <select id="noteSurahSelect"></select>
+
+                <label for="noteTargetSelect">Target</label>
+                <select id="noteTargetSelect">
+                    <option value="surah">Surah</option>
+                    <option value="verse">Single verse</option>
+                    <option value="verses">Multiple verses</option>
+                </select>
+
+                <div id="noteVerseSelects" class="note-verse-selects">
+                    <div class="note-verse-field">
+                        <label for="noteFromVerse">From verse</label>
+                        <select id="noteFromVerse"></select>
+                    </div>
+                    <div class="note-verse-field">
+                        <label for="noteToVerse">To verse</label>
+                        <select id="noteToVerse"></select>
+                    </div>
+                </div>
+
+                <label for="noteTextInput">Note</label>
+                <textarea id="noteTextInput" rows="5" placeholder="Write your note here..."></textarea>
+                <div class="notes-form-actions">
+                    <button id="saveNoteBtn" class="save-note-btn">Save note</button>
+                    <button id="cancelNoteEditBtn" class="cancel-note-btn">Cancel</button>
+                </div>
+            </div>
+
+            <div id="notesList" class="notes-list"></div>
+        </div>
+        <div id="notesResizeHandle" class="resize-handle">◢</div>
+    </div>
+
+    <!-- BOOKMARKS PANEL -->
+    <div id="bookmarksPanel" class="bookmarks-panel">
+        <div class="bookmarks-header" id="bookmarksDragHandle">
+            <h3>🔖 Bookmarks</h3>
+            <div class="bookmarks-header-actions">
+                <button id="newBookmarkBtn" class="new-bookmark-btn">+ New bookmark</button>
+                <button id="closeBookmarksPanel" class="bookmarks-close-btn" aria-label="Close bookmarks">✕</button>
+            </div>
+        </div>
+        <div class="bookmarks-body">
+            <div id="bookmarksComposer" class="bookmarks-form hidden">
+                <label for="bookmarkSurahSelect">Surah</label>
+                <select id="bookmarkSurahSelect"></select>
+
+                <label for="bookmarkTargetSelect">Target</label>
+                <select id="bookmarkTargetSelect">
+                    <option value="surah">Surah</option>
+                    <option value="verse">Single verse</option>
+                    <option value="verses">Multiple verses</option>
+                </select>
+
+                <div id="bookmarkVerseSelects" class="bookmark-verse-selects">
+                    <div class="bookmark-verse-field">
+                        <label for="bookmarkFromVerse">From verse</label>
+                        <select id="bookmarkFromVerse"></select>
+                    </div>
+                    <div class="bookmark-verse-field">
+                        <label for="bookmarkToVerse">To verse</label>
+                        <select id="bookmarkToVerse"></select>
+                    </div>
+                </div>
+
+                <label for="bookmarkLabelInput">Label (optional)</label>
+                <input type="text" id="bookmarkLabelInput" placeholder="e.g. Learning, Teaching, Reading..." />
+
+                <div class="bookmarks-form-actions">
+                    <button id="saveBookmarkBtn" class="save-bookmark-btn">Save bookmark</button>
+                    <button id="cancelBookmarkEditBtn" class="cancel-bookmark-btn">Cancel</button>
+                </div>
+            </div>
+
+            <div id="bookmarksList" class="bookmarks-list"></div>
+        </div>
+        <div id="bookmarksResizeHandle" class="resize-handle">◢</div>
+    </div>
+
+    <!-- SETTINGS PANEL -->
+    <div id="settingsPanel" class="settings-panel">
+        <div class="settings-drag-handle" id="dragHandle">
+            <span>⠿</span> Paramètres
+            <button id="settingsCloseBtn" class="settings-close-btn" aria-label="Close settings">✕</button>
+        </div>
+
+        <div class="settings-body" id="settingsBody">
+            <div class="setting-group">
+                <label data-i18n="fontSizeLabel">📏 Taille du texte</label>
+                <div class="setting-control">
+                    <input type="range" id="fontSizeSlider" min="16" max="50" value="36" step="1" />
+                    <span id="fontSizeValue">36px</span>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label data-i18n="boldLabel">💪 Gras (Bold)</label>
+                <div class="setting-control">
+                    <button id="boldToggle" class="bold-toggle-btn">❌ Désactivé</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label data-i18n="monoLabel">🔤 Monospace</label>
+                <div class="setting-control">
+                    <button id="monospaceToggle" class="toggle-btn">❌ Désactivé</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label data-i18n="languageLabel">🌐 Langue / Language</label>
+                <div class="setting-control">
+                    <select id="languageSelect">
+                        <option value="auto">Auto (browser)</option>
+                        <option value="fr">Français</option>
+                        <option value="en">English</option>
+                        <option value="ar">العربية</option>
+                        <option value="zh">中文</option>
+                        <option value="es">Español</option>
+                        <option value="de">Deutsch</option>
+                        <option value="id">Bahasa Indonesia</option>
+                        <option value="ru">Русский</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label data-i18n="reciterLabel">🎙️ Récitateur</label>
+                <div class="setting-control">
+                    <select id="reciterSelect">
+                        <option value="7">Alafasy</option>
+                        <option value="1">Abdul Basit</option>
+                        <option value="2">Abdul Basit (Mujawwad)</option>
+                        <option value="3">Al-Husary</option>
+                        <option value="4">Al-Minshawi</option>
+                        <option value="5">Al-Minshawi (Mujawwad)</option>
+                        <option value="6">Al-Shuraim</option>
+                        <option value="8">Al-Mueaqly</option>
+                        <option value="9">Al-Ghamdi</option>
+                        <option value="10">Al-Qahtani</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-group color-section">
+                <label data-i18n="colorSectionLabel">🎨 Personnalisation des couleurs</label>
+                <div class="color-row"><span class="color-label">Primary</span><input type="color" id="primaryColor" value="#7cb89e" /><input type="text" id="primaryColorText" value="#7cb89e" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Secondary</span><input type="color" id="secondaryColor" value="#3a5a4a" /><input type="text" id="secondaryColorText" value="#3a5a4a" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Background</span><input type="color" id="bgColor" value="#1a1e26" /><input type="text" id="bgColorText" value="#1a1e26" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Text</span><input type="color" id="textColor" value="#e8e4dc" /><input type="text" id="textColorText" value="#e8e4dc" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Sidebar BG</span><input type="color" id="sidebarBg" value="#222831" /><input type="text" id="sidebarBgText" value="#222831" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Card BG</span><input type="color" id="cardBg" value="#222831" /><input type="text" id="cardBgText" value="#222831" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Card Border</span><input type="color" id="cardBorder" value="#3a5a4a" /><input type="text" id="cardBorderText" value="#3a5a4a" class="color-hex-input" /></div>
+                <div class="color-row"><span class="color-label">Hover</span><input type="color" id="hoverColor" value="#2d343f" /><input type="text" id="hoverColorText" value="#2d343f" class="color-hex-input" /></div>
+                <button id="resetColors" class="reset-colors-btn">🔄 Réinitialiser les couleurs</button>
+            </div>
+
+            <div class="setting-group">
+                <label data-i18n="themeLabel">🎨 Thèmes prédéfinis</label>
+                <div class="setting-control theme-buttons">
+                    <button class="theme-btn active" data-theme="dark" style="background:#1a1e26;color:#e8e4dc;border:2px solid #7cb89e;">Sombre</button>
+                    <button class="theme-btn" data-theme="light" style="background:#f8f5f0;color:#1e2a3a;border:2px solid #2a6f4c;">Lumière</button>
+                    <button class="theme-btn" data-theme="sepia" style="background:#f4ecd8;color:#5b4637;border:2px solid #8b7355;">Sépia</button>
+                    <button class="theme-btn" data-theme="green" style="background:#e8f5e9;color:#1b3a1b;border:2px solid #2e7d32;">Vert</button>
+                    <button class="theme-btn" data-theme="blue" style="background:#e3f2fd;color:#0d2b45;border:2px solid #1565c0;">Bleu</button>
+                    <button class="theme-btn" data-theme="night" style="background:#0d1117;color:#c9d1d9;border:2px solid #58a6ff;">Nuit</button>
+                    <button class="theme-btn" data-theme="gold" style="background:#fdf6e3;color:#3d2e1e;border:2px solid #b8860b;">Or</button>
+                    <button class="theme-btn" data-theme="rose" style="background:#fce4ec;color:#4a1a2a;border:2px solid #d81b60;">Rose</button>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>🖌️ Thèmes personnalisés</label>
+                <div class="custom-theme-controls">
+                    <input type="text" id="customThemeName" placeholder="Nom du thème" maxlength="30" />
+                    <button id="customThemeActionBtn" class="custom-theme-action-btn">+ Créer</button>
+                </div>
+                <div id="customThemesList" class="custom-themes-list"></div>
+            </div>
+
+            <div class="setting-group">
+                <label>🔘 Boutons flottants</label>
+                <div class="setting-control floating-toggles">
+                    <label class="floating-toggle-label">
+                        <input type="checkbox" id="floatAutoPlay" /> Lecture auto
+                    </label>
+                    <label class="floating-toggle-label">
+                        <input type="checkbox" id="floatNotes" /> Notes
+                    </label>
+                    <label class="floating-toggle-label">
+                        <input type="checkbox" id="floatBookmarks" /> Signets
+                    </label>
+                    <label class="floating-toggle-label">
+                        <input type="checkbox" id="floatSettings" /> Paramètres
+                    </label>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>🔘 Affichage des boutons</label>
+                <div class="setting-control" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                    <label style="font-size:12px;opacity:0.7;">Chaque bouton : Afficher / Masquer / Versets uniquement / Header/Flottants uniquement</label>
+                    <div class="btn-display-row"><span>📝 Note</span><select id="noteDisplayMode"><option value="show">Afficher</option><option value="hide">Masquer</option><option value="verse-only">Versets uniquement</option><option value="header-only">Header/Flottants uniquement</option></select></div>
+                    <div class="btn-display-row"><span>🔖 Signet</span><select id="bookmarkDisplayMode"><option value="show">Afficher</option><option value="hide">Masquer</option><option value="verse-only">Versets uniquement</option><option value="header-only">Header/Flottants uniquement</option></select></div>
+                    <div class="btn-display-row"><span>▶️ Lecture auto</span><select id="autoPlayDisplayMode"><option value="show">Afficher</option><option value="hide">Masquer</option><option value="verse-only">Versets uniquement</option><option value="header-only">Header/Flottants uniquement</option></select></div>
+                    <div class="btn-display-row"><span>📖 Tafsir</span><select id="tafsirDisplayMode"><option value="show">Afficher</option><option value="hide">Masquer</option><option value="verse-only">Versets uniquement</option><option value="header-only">Header/Flottants uniquement</option></select></div>
+                    <div class="btn-display-row"><span>📋 Copier</span><select id="copyDisplayMode"><option value="show">Afficher</option><option value="hide">Masquer</option><option value="verse-only">Versets uniquement</option><option value="header-only">Header/Flottants uniquement</option></select></div>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>📋 Mode de copie</label>
+                <div class="setting-control">
+                    <select id="copyModeSelect">
+                        <option value="both">Arabe + Traduction</option>
+                        <option value="arabic">Arabe uniquement</option>
+                        <option value="translation">Traduction uniquement</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="setting-group">
+                <label>⌨️ Raccourcis clavier</label>
+                <div class="setting-control">
+                    <label class="floating-toggle-label">
+                        <input type="checkbox" id="shortcutsToggle" checked />
+                        <span>Activer les raccourcis clavier</span>
+                    </label>
+                </div>
+                <div class="shortcuts-list">
+                    <div class="shortcut-row"><kbd>←</kbd><kbd>→</kbd> Sourate précédente / suivante</div>
+                    <div class="shortcut-row"><kbd>↑</kbd><kbd>↓</kbd> Verset précédent / suivant</div>
+                    <div class="shortcut-row"><kbd>Espace</kbd> Lecture / pause audio</div>
+                    <div class="shortcut-row"><kbd>F</kbd> Mode focus (cacher sidebar)</div>
+                    <div class="shortcut-row"><kbd>N</kbd> Ouvrir notes</div>
+                    <div class="shortcut-row"><kbd>B</kbd> Ouvrir signets</div>
+                    <div class="shortcut-row"><kbd>S</kbd> Focus recherche</div>
+                    <div class="shortcut-row"><kbd>T</kbd> Cacher/montrer traduction</div>
+                    <div class="shortcut-row"><kbd>Esc</kbd> Fermer panneaux</div>
+                </div>
+            </div>
+
+            <div class="setting-group" style="margin-top:20px;border-top:1px solid var(--border-color);padding-top:16px;">
+                <button id="resetSettings" class="reset-btn" data-i18n="resetSettings">🔄 Réinitialiser tous les paramètres</button>
+            </div>
+        </div>
+        <div id="resizeHandle" class="resize-handle"></div>
+    </div>
+
+    
+        <script src="script.js" defer></script>
+
+</body>
+</html>
